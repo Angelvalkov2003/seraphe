@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { sendContactMessage, type ContactState } from "@/app/kontakti/actions";
+import { sendContactMessage, type ContactState } from "@/app/(site)/kontakti/actions";
 import { Button } from "@/components/ui/Button";
 import { FormAlert, Honeypot, TextArea, TextField } from "./Field";
 

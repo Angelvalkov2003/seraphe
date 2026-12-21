@@ -7,7 +7,9 @@ import { supabaseAdmin } from "@/lib/supabase/server";
  * Fixed-window rate limit. Backed by Postgres (works across serverless instances);
  * falls back to process memory when Supabase is not configured (local development).
  */
-const memory = new Map<string, { start: number; count: number }>();
+// Kept on globalThis so dev hot reloads (and separate route bundles) share one counter.
+const store = globalThis as typeof globalThis & { __seraphRateLimit?: Map<string, { start: number; count: number }> };
+const memory = (store.__seraphRateLimit ??= new Map());
 
 export async function rateLimit(key: string, limit: number, windowSeconds: number): Promise<boolean> {
   if (isConfigured.supabase()) {

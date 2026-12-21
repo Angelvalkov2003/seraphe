@@ -8,7 +8,7 @@ import { ProductImage } from "@/components/catalog/ProductImage";
 import { FormAlert, Honeypot, TextArea, TextField } from "@/components/forms/Field";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ChevronDownIcon } from "@/components/ui/icons";
-import { placeOrder } from "@/app/porachka/actions";
+import { placeOrder } from "@/app/(site)/porachka/actions";
 import type { CartLine } from "@/lib/cart/types";
 import { orderSchema, type CartItemInput } from "@/lib/checkout/schema";
 import { cn } from "@/lib/cn";

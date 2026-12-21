@@ -345,4 +345,4 @@ insert into settings (key, value) values
   ('contact_phone', '"+359 896 680 066"'),
   ('contact_email', '"info@seraphe.bg"'),
   ('parcel_weight_kg', '0.2'),
-  ('econt_sender', '{"name": "", "phone": "", "officeCode": ""}');
+  ('econt_sender', '{"name": "", "phone": "", "officeCode": "", "agent": ""}');

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import type { OrderSummary } from "@/app/porachka/actions";
+import type { OrderSummary } from "@/app/(site)/porachka/actions";
 import { ButtonLink } from "@/components/ui/Button";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { GoldRule } from "@/components/ui/Ornament";

@@ -16,6 +16,7 @@ export function senderFrom(settings: Settings["econt_sender"]) {
     name: settings.name || env.econtSenderName || "Михайлови Партнърс ООД",
     phone: settings.phone || env.econtSenderPhone || "",
     officeCode: settings.officeCode || env.econtSenderOfficeCode || "",
+    agent: settings.agent || "",
   };
 }
 
@@ -50,6 +51,7 @@ export function buildLabel(input: {
   const sender = senderFrom(input.sender);
   return {
     senderClient: { name: sender.name, phones: [sender.phone].filter(Boolean) },
+    ...(sender.agent ? { senderAgent: { name: sender.agent, phones: [sender.phone].filter(Boolean) } } : {}),
     senderOfficeCode: sender.officeCode,
     receiverClient: { name: input.receiver.name, phones: [input.receiver.phone] },
     ...receiverLocation(input.delivery),
@@ -105,4 +107,48 @@ export async function quoteShipping(input: {
     }
     return { ok: false, message: `Еконт не отговаря в момента. ${TARIFF_NOTE}` };
   }
+}
+
+interface CreatedLabel {
+  label: { shipmentNumber: string; pdfURL: string; totalPrice: number; currency: string };
+}
+
+/** Econt "create" mode: a real waybill (in demo: a test one). Throws EcontError. */
+export async function createWaybill(input: {
+  delivery: DeliveryInput;
+  receiver: Party;
+  codAmountEur: number;
+  senderPays: boolean;
+  weightKg: number;
+  sender: Settings["econt_sender"];
+  orderNumber: string;
+}): Promise<{ shipmentNumber: string; pdfUrl: string; totalEur: number }> {
+  if (!senderFrom(input.sender).officeCode) {
+    throw new EcontError("Липсва офис на подателя: попълни го в Настройки.", "rejected");
+  }
+  const { label } = await econt<CreatedLabel>(
+    "Shipments/LabelService.createLabel",
+    {
+      label: { ...buildLabel({ ...input, description: `Бижута, поръчка ${input.orderNumber}` }), orderNumber: input.orderNumber },
+      mode: "create",
+    },
+    20_000,
+  );
+  return { shipmentNumber: label.shipmentNumber, pdfUrl: label.pdfURL, totalEur: label.totalPrice };
+}
+
+interface DeletedLabels {
+  results: { shipmentNum: string; error?: { message?: string } | null }[];
+}
+
+export async function deleteWaybill(shipmentNumber: string): Promise<void> {
+  const { results } = await econt<DeletedLabels>("Shipments/LabelService.deleteLabels", {
+    shipmentNumbers: [shipmentNumber],
+  });
+  const failed = results.find((r) => r.error?.message);
+  if (failed) throw new EcontError(failed.error?.message ?? "Товарителницата не може да бъде анулирана.", "rejected");
+}
+
+export function trackingUrl(shipmentNumber: string): string {
+  return `https://www.econt.com/services/track-shipment/${encodeURIComponent(shipmentNumber)}`;
 }

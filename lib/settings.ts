@@ -19,6 +19,8 @@ export const settingsSchema = z.object({
     name: z.string().max(120),
     phone: z.string().max(40),
     officeCode: z.string().max(20),
+    /** Econt requires an authorised person when the sender is a company. */
+    agent: z.string().max(120).default(""),
   }),
 });
 
@@ -30,7 +32,7 @@ export const DEFAULT_SETTINGS: Settings = {
   contact_phone: SITE.phone,
   contact_email: SITE.email,
   parcel_weight_kg: 0.2,
-  econt_sender: { name: "", phone: "", officeCode: "" },
+  econt_sender: { name: "", phone: "", officeCode: "", agent: "" },
 };
 
 const loadSettings = unstable_cache(
