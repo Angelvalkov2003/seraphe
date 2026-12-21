@@ -5,7 +5,7 @@ import { cache } from "react";
 import { isConfigured } from "@/lib/env";
 import { loadOldSiteCatalog } from "./old-site";
 import { fetchCatalogFromSupabase } from "./supabase";
-import { isAvailable, type Catalog, type Category, type Product, type ProductSort } from "./types";
+import { isAvailable, type Catalog, type Category, type Product, type ProductImage, type ProductSort } from "./types";
 
 export const CATALOG_TAG = "catalog";
 
@@ -117,3 +117,19 @@ export async function getPrimaryCategory(product: Product): Promise<{ category: 
   return { category, parent: categories.find((c) => c.id === category.parentId) ?? null };
 }
 
+
+/** An image of a product by slug, for editorial blocks; falls back to a featured product. */
+export async function getEditorialImage(slug: string, index = 0): Promise<{ image: ProductImage; product: Product } | null> {
+  const product = (await getProductBySlug(slug)) ?? (await getFeaturedProducts(1))[0];
+  const image = product?.images[index] ?? product?.images[0];
+  return product && image ? { image, product } : null;
+}
+
+/** Tile image for a category: its own image if set, else a chosen or first product's photo. */
+export async function getCategoryTileImage(category: Category, preferredSlug?: string): Promise<ProductImage | null> {
+  if (category.imageUrl) return { url: category.imageUrl, publicId: category.imagePublicId, alt: category.name };
+  const preferred = preferredSlug ? await getProductBySlug(preferredSlug) : null;
+  const product = preferred ?? (await getProducts({ categorySlug: category.slug }))[0];
+  const image = product?.images[0];
+  return image ? { ...image, alt: category.name } : null;
+}

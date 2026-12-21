@@ -10,6 +10,7 @@ interface CategoryRow {
   parent_id: string | null;
   description: string;
   image_url: string | null;
+  image_public_id: string | null;
   sort_order: number;
   is_visible: boolean;
 }
@@ -48,6 +49,7 @@ export function mapCategory(row: CategoryRow): Category {
     parentId: row.parent_id,
     description: row.description,
     imageUrl: row.image_url,
+    imagePublicId: row.image_public_id,
     sortOrder: row.sort_order,
     isVisible: row.is_visible,
   };

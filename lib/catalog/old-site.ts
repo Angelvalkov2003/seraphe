@@ -38,7 +38,7 @@ interface RawProduct {
 
 type CategoryKey = "kolieta" | "grivni" | "obetsi" | "komplekti" | "kolie-i-grivna" | "kolie-i-obetsi";
 
-const CATEGORY_SEED: (Omit<Category, "id" | "parentId" | "imageUrl"> & {
+const CATEGORY_SEED: (Omit<Category, "id" | "parentId" | "imageUrl" | "imagePublicId"> & {
   key: CategoryKey;
   parent: CategoryKey | null;
   legacySlug: string;
@@ -122,6 +122,7 @@ export function loadOldSiteCatalog(): Catalog & {
     parentId: seed.parent ? categoryIdByKey.get(seed.parent)! : null,
     description: seed.description,
     imageUrl: null,
+    imagePublicId: null,
     sortOrder: seed.sortOrder,
     isVisible: seed.isVisible,
   }));

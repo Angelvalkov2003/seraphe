@@ -14,6 +14,7 @@ export interface Category {
   parentId: string | null;
   description: string;
   imageUrl: string | null;
+  imagePublicId: string | null;
   sortOrder: number;
   isVisible: boolean;
 }

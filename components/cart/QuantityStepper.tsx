@@ -2,18 +2,21 @@
 
 import { MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { MAX_QTY_PER_LINE } from "@/lib/cart/types";
+import { cn } from "@/lib/cn";
 
 export function QuantityStepper({
   value,
   onChange,
   label,
+  className,
 }: {
   value: number;
   onChange: (qty: number) => void;
   label: string;
+  className?: string;
 }) {
   return (
-    <div className="inline-flex h-10 items-center border border-line" role="group" aria-label={`Брой: ${label}`}>
+    <div className={cn("inline-flex h-10 items-center border border-line", className)} role="group" aria-label={`Брой: ${label}`}>
       <button
         type="button"
         className="inline-flex size-10 items-center justify-center text-ink-soft transition-colors hover:text-plum-800 disabled:opacity-40"

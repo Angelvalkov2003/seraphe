@@ -1,19 +1,25 @@
-import { ButtonLink } from "@/components/ui/Button";
-import { Container } from "@/components/ui/Container";
-import { Eyebrow } from "@/components/ui/Eyebrow";
-import { Section } from "@/components/ui/Section";
-import { SITE } from "@/lib/site";
+import { CategoryTiles } from "@/components/home/CategoryTiles";
+import { ContactCta } from "@/components/home/ContactCta";
+import { FeaturedProducts } from "@/components/home/FeaturedProducts";
+import { GiftWrapping } from "@/components/home/GiftWrapping";
+import { Hero } from "@/components/home/Hero";
+import { InstagramStrip } from "@/components/home/InstagramStrip";
+import { Story } from "@/components/home/Story";
+import { Testimonials } from "@/components/home/Testimonials";
+import { JsonLd, organizationJsonLd } from "@/lib/seo";
 
 export default function HomePage() {
   return (
-    <Section>
-      <Container>
-        <Eyebrow>Ръчно изработени бижута</Eyebrow>
-        <h1 className="mt-6 text-display">{SITE.tagline}</h1>
-        <ButtonLink href="/bizhuta" className="mt-10">
-          Разгледай бижутата
-        </ButtonLink>
-      </Container>
-    </Section>
+    <>
+      <JsonLd data={organizationJsonLd()} />
+      <Hero />
+      <CategoryTiles />
+      <FeaturedProducts />
+      <Story />
+      <GiftWrapping />
+      <Testimonials />
+      <InstagramStrip />
+      <ContactCta />
+    </>
   );
 }
