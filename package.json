@@ -1,19 +1,29 @@
 {
-  "name": "nextjs",
+  "name": "seraphe",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "brand": "tsx scripts/brand-assets.ts",
+    "import": "tsx --env-file=.env.local scripts/import-old-site.ts",
+    "test:migration": "tsx scripts/test-migration.ts"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "cloudinary": "^2.12.0",
     "next": "16.2.4",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "resend": "^6.50.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -21,6 +31,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.4",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }

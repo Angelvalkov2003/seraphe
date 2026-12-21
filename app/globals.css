@@ -1,26 +1,189 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Seraphè design tokens. The single source of truth for colour, type and rhythm.
+ * Brand colours were sampled from logo.png / logo_nobg.png.
+ */
+@theme {
+  /* Neutrals */
+  --color-white: #ffffff;
+  --color-cream-50: #fdfaf5;
+  --color-cream-100: #fbf7f1;
+  --color-cream-200: #f7f0e6;
+  --color-cream-300: #ede2d1;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Plum: the background of logo.png */
+  --color-plum-950: #241526;
+  --color-plum-900: #2c1a2e;
+  --color-plum-800: #402742;
+  --color-plum-700: #573a59;
+  --color-plum-600: #6f5171;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Gold: the logo's gradient, for hairlines and ornaments only */
+  --color-gold-600: #9b713d;
+  --color-gold-500: #b8935a;
+  --color-gold-400: #cca866;
+  --color-gold-300: #dbbc80;
+  --color-gold-200: #f0dbac;
+
+  /* Lavender: from "JEWELRY". 500 passes AA on white for small labels. */
+  --color-lavender-300: #cec2d0;
+  --color-lavender-400: #9e84a6;
+  --color-lavender-500: #7a6183;
+
+  /* Text */
+  --color-ink: #2a1f2b;
+  --color-ink-soft: #6e6270;
+  --color-line: #e9e1d6;
+
+  --color-danger: #9b2c2c;
+  --color-success: #3f6b4a;
+
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-montserrat), "Montserrat", "Helvetica Neue", Arial, sans-serif;
+
+  --text-display: clamp(2.75rem, 1.6rem + 4.8vw, 5.5rem);
+  --text-display--line-height: 1.02;
+  --text-h1: clamp(2.25rem, 1.7rem + 2.2vw, 3.5rem);
+  --text-h1--line-height: 1.08;
+  --text-h2: clamp(1.875rem, 1.5rem + 1.4vw, 2.625rem);
+  --text-h2--line-height: 1.12;
+  --text-h3: clamp(1.375rem, 1.25rem + 0.5vw, 1.625rem);
+  --text-h3--line-height: 1.2;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.7;
+  --text-eyebrow: 0.6875rem;
+  --text-eyebrow--line-height: 1.4;
+
+  --tracking-eyebrow: 0.2em;
+  --tracking-nav: 0.16em;
+
+  --radius-xs: 2px;
+
+  --shadow-float: 0 18px 40px -24px color-mix(in oklab, var(--color-plum-950) 40%, transparent);
+
+  --container-page: 80rem;
+  --container-prose: 40rem;
+
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --animate-reveal: reveal 700ms var(--ease-soft) both;
+  --animate-fade: fade 400ms var(--ease-soft) both;
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white font-sans text-body text-ink antialiased;
+    font-feature-settings: "kern", "liga";
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-serif font-medium text-plum-800;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    @apply bg-plum-800 text-cream-100;
+  }
+
+  :focus-visible {
+    outline: 1.5px solid var(--color-plum-800);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  font-weight: 500;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+@utility nav-label {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+}
+
+@utility gold-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-gold-400) 20%,
+    var(--color-gold-300) 80%,
+    transparent
+  );
+}
+
+@utility link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 400ms var(--ease-soft);
+
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 1px;
+  }
+}
+
+[data-reveal="hidden"] {
+  opacity: 0;
+}
+
+[data-reveal="shown"] {
+  animation: var(--animate-reveal);
 }
