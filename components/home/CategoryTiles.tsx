@@ -36,7 +36,7 @@ export async function CategoryTiles() {
                   <div className="relative aspect-3/4 overflow-hidden bg-cream-200">
                     {image && (
                       <ProductImage
-                        image={image}
+                        image={{ ...image, alt: "" }}
                         fill
                         sizes="(min-width: 1024px) 290px, 46vw"
                         className="object-cover transition-transform duration-[1200ms] ease-soft group-hover:scale-[1.04]"

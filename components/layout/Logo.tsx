@@ -13,7 +13,7 @@ export function Logo({ className, priority = false }: { className?: string; prio
       <Image
         src={wordmark}
         alt="Seraphè Jewelry"
-        priority={priority}
+        preload={priority}
         sizes="(min-width: 1024px) 200px, 150px"
         className="h-auto w-full"
       />

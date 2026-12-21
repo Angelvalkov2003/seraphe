@@ -134,7 +134,7 @@ export function CatalogView({
             ))}
           </nav>
         )}
-        {activeTab && <h2 className="sr-only">{activeTab}</h2>}
+        <h2 className="sr-only">{activeTab ?? "Всички бижута"}</h2>
 
         {products.length > 0 ? (
           <ProductGrid products={products} priorityCount={4} />

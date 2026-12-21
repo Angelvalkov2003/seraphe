@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Seraphè — сайт-каталог с поръчка
 
-## Getting Started
+Next.js 16 (App Router) · Supabase · Cloudinary · Resend · Еконт. Заданието е в [`TASK.md`](TASK.md);
+временните решения са в т. 16 там.
 
-First, run the development server:
+## Старт
 
 ```bash
+npm install
+cp .env.example .env.local   # попълни ключовете (виж TASK.md, т. 11)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Без ключове сайтът работи само за преглед: каталогът се чете от експорта на стария сайт
+(`docs/old-site/`), поръчките не се приемат, а админът е изключен.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## База данни
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Една миграция: `supabase/migrations/0001_init.sql` (drop + create; **изтрива всички данни**).
+Пусни я в SQL Editor на Supabase, после:
 
-## Learn More
+```bash
+npm run import            # категории, 47 продукта и снимките (в Cloudinary, ако има CLOUDINARY_URL)
+npm run import -- --dry-run
+npm run test:migration    # миграцията два пъти + поръчка, подправена цена, наличност (PGlite, без мрежа)
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Админ
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`/admin` — само парола (`ADMIN_PASSWORD`; `ADMIN_SESSION_SECRET` поне 32 знака,
+напр. `openssl rand -hex 32`). Смяната на паролата изписва всички устройства.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Проверки
 
-## Deploy on Vercel
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Еконт
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`ECONT_ENV=demo` докато клиентката не даде своя акаунт. В demo товарителниците не са истински.
+Подателят (име, упълномощено лице, телефон, офис) се настройва в Админ → Настройки.

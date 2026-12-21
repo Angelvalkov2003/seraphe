@@ -39,7 +39,7 @@ export async function Hero() {
               <ProductImage
                 image={{ ...main.image, alt: `${main.product.name}, ръчно изработено от Seraphè` }}
                 fill
-                priority
+                preload
                 sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, 80vw"
                 className="object-cover"
               />

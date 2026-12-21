@@ -72,7 +72,7 @@ export function ProductGallery({ images, name }: { images: Img[]; name: string }
               <ProductImage
                 image={{ ...image, alt: index === 0 ? name : image.alt }}
                 fill
-                priority={index === 0}
+                preload={index === 0}
                 sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 100vw"
                 className="object-cover"
               />
