@@ -1,10 +1,13 @@
 import type { NextConfig } from "next";
+import { DEVICE_WIDTHS, IMAGE_WIDTHS } from "./lib/image-widths";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // proxy.ts strips trailing slashes itself, so old URLs (/за-нас/) need one 301, not 308 + 301.
   skipTrailingSlashRedirect: true,
   images: {
+    deviceSizes: DEVICE_WIDTHS,
+    imageSizes: IMAGE_WIDTHS,
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       // The old shop, until every image is imported into Cloudinary.

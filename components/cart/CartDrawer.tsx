@@ -90,7 +90,7 @@ export function CartDrawer() {
         ) : (
           <>
             <div className="flex-1 overflow-y-auto px-6">
-              <ul className="divide-y divide-line">
+              <ul data-drawer={isOpen ? "open" : "closed"} className="divide-y divide-line">
                 {lines.map((line) => (
                   <CartLineItem key={line.key} line={line} onNavigate={close} />
                 ))}

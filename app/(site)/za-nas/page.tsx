@@ -30,25 +30,25 @@ export default async function AboutPage() {
             ))}
           </div>
         </Reveal>
-        <Reveal className="relative lg:col-span-5 lg:col-start-8" delay={120}>
+        <div className="relative lg:col-span-5 lg:col-start-8">
           {first && (
-            <div className="relative aspect-4/5 overflow-hidden bg-cream-100">
+            <Reveal variant="unveil" delay={120} className="relative aspect-4/5 overflow-hidden bg-cream-100">
               <ProductImage image={{ ...first.image, alt: first.product.name }} fill sizes="(min-width: 1024px) 460px, 92vw" className="object-cover" />
-            </div>
+            </Reveal>
           )}
-        </Reveal>
+        </div>
       </Container>
 
       <Section tone="cream">
         <Container className="grid items-center gap-14 lg:grid-cols-12 lg:gap-8">
-          <Reveal className="order-2 lg:order-1 lg:col-span-5">
+          <div className="order-2 lg:order-1 lg:col-span-5">
             {second && (
-              <div className="relative aspect-square overflow-hidden bg-cream-200">
+              <Reveal variant="unveil" className="relative aspect-square overflow-hidden bg-cream-200">
                 <ProductImage image={{ ...second.image, alt: second.product.name }} fill sizes="(min-width: 1024px) 460px, 92vw" className="object-cover" />
-              </div>
+              </Reveal>
             )}
-          </Reveal>
-          <Reveal className="order-1 lg:order-2 lg:col-span-6 lg:col-start-7" delay={120}>
+          </div>
+          <Reveal variant="cascade" className="order-1 lg:order-2 lg:col-span-6 lg:col-start-7" delay={120}>
             <h2 className="text-h2">{ABOUT.womanTitle}</h2>
             <div className="mt-8 max-w-prose space-y-6 text-ink-soft">
               {ABOUT.woman.map((p) => (

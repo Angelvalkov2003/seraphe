@@ -1,9 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { destroyImage } from "@/lib/cloudinary";
-import { isConfigured } from "@/lib/env";
+import { env, isConfigured } from "@/lib/env";
+import { warmImages } from "@/lib/image-widths";
 import { slugify, SLUG_PATTERN } from "@/lib/slug";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validation";
@@ -117,6 +119,10 @@ export async function saveProduct(input: ProductInput): Promise<ActionState> {
 
   await Promise.all(removedImages.map(destroyImage));
   refreshCatalog();
+  const cloud = env.cloudinaryCloudName;
+  const photoIds = p.images.map((i) => i.publicId).filter((x): x is string => Boolean(x));
+  // After the response: the first visitor should not wait for Cloudinary to render the sizes.
+  if (cloud && photoIds.length) after(async () => void (await warmImages(cloud, photoIds)));
   if (!p.id) redirect(`/admin/produkti?added=${id}`);
   return { status: "success", message: "Продуктът е запазен. Сайтът е обновен." };
 }

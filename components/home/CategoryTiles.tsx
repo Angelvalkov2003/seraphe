@@ -31,9 +31,8 @@ export async function CategoryTiles() {
         <ul className="mt-14 grid grid-cols-2 gap-x-4 gap-y-10 md:mt-20 lg:grid-cols-4 lg:gap-x-8">
           {tiles.map(({ category, image }, index) => (
             <li key={category.id} className={cn(index % 2 === 1 && "mt-10 lg:mt-16")}>
-              <Reveal delay={index * 90}>
                 <Link href={`/bizhuta/${category.slug}`} className="group block">
-                  <div className="relative aspect-3/4 overflow-hidden bg-cream-200">
+                  <Reveal variant="unveil" delay={index * 130} className="relative aspect-3/4 overflow-hidden bg-cream-200">
                     {image && (
                       <ProductImage
                         image={{ ...image, alt: "" }}
@@ -42,16 +41,15 @@ export async function CategoryTiles() {
                         className="object-cover transition-transform duration-[1200ms] ease-soft group-hover:scale-[1.04]"
                       />
                     )}
-                  </div>
-                  <div className="mt-5 flex items-center justify-between gap-3">
+                  </Reveal>
+                  <Reveal delay={300 + index * 130} className="mt-5 flex items-center justify-between gap-3">
                     <h3 className="text-h3">{category.name}</h3>
                     <ArrowRightIcon
                       size={18}
                       className="shrink-0 text-gold-600 transition-transform duration-500 ease-soft group-hover:translate-x-1"
                     />
-                  </div>
+                  </Reveal>
                 </Link>
-              </Reveal>
             </li>
           ))}
         </ul>

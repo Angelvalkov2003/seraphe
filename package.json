@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "brand": "tsx scripts/brand-assets.ts",
     "import": "tsx --env-file=.env.local scripts/import-old-site.ts",
+    "warm-images": "tsx --env-file=.env.local scripts/warm-images.ts",
     "test:migration": "tsx scripts/test-migration.ts"
   },
   "dependencies": {

@@ -8,13 +8,44 @@ import wordmark from "@/public/brand/logo-wordmark.png";
 
 /** Long enough to read as a deliberate moment rather than a flicker. */
 const INTRO_MS = 1100;
-const NAVIGATION_MS = 700;
+const NAVIGATION_MS = 550;
+/** Photos on screen get this long to arrive; on a slow connection the page opens without them. */
+const PHOTOS_MS = 4000;
 /** A navigation that never lands (offline, redirect back here) must not trap the visitor. */
 const GIVE_UP_MS = 8000;
 
+function onScreen(img: HTMLImageElement) {
+  const { top, bottom, width } = img.getBoundingClientRect();
+  return width > 0 && top < window.innerHeight && bottom > 0 && getComputedStyle(img).opacity !== "0";
+}
+
+/** Resolves once every photo visible without scrolling is loaded, or time is up. */
+function photosReady(): Promise<unknown> {
+  const photos = [...document.querySelectorAll<HTMLImageElement>("main img")].filter(onScreen);
+  const loaded = photos.map((img) => {
+    img.loading = "eager";
+    if (img.complete) return undefined;
+    return new Promise((resolve) => {
+      img.addEventListener("load", resolve, { once: true });
+      img.addEventListener("error", resolve, { once: true }); // A broken photo must not hold the page.
+    });
+  });
+  return Promise.race([Promise.all(loaded), new Promise((resolve) => setTimeout(resolve, PHOTOS_MS))]);
+}
+
+/** Then the photos further down start loading, before the visitor scrolls to them. */
+function loadPhotosAhead() {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (connection?.saveData) return;
+  const limit = window.innerHeight * 4;
+  for (const img of document.querySelectorAll<HTMLImageElement>('main img[loading="lazy"]')) {
+    if (img.getBoundingClientRect().top < limit && getComputedStyle(img).opacity !== "0") img.loading = "eager";
+  }
+}
+
 /**
  * Full-screen plum curtain with the logo inside a turning gold ring: on first load, and while
- * another page opens. The state lives on the DOM node, because a React state update fired from
+ * another page opens. It lifts once the photos on screen are ready. The state lives on the DOM node, because a React state update fired from
  * a navigation joins its transition and would only show once the new page is already there.
  * Styles, and the fallback that lifts the curtain without JavaScript, are in globals.css.
  */
@@ -49,14 +80,17 @@ export function PageLoader() {
     const node = ref.current;
     if (!node || node.dataset.state === "off") return;
     const minimum = node.dataset.state === "intro" ? INTRO_MS : NAVIGATION_MS;
-    const timer = window.setTimeout(
-      () => {
-        window.clearTimeout(giveUp.current);
-        node.dataset.state = "off";
-      },
-      Math.max(0, shownAt.current + minimum - performance.now()),
-    );
-    return () => window.clearTimeout(timer);
+    const rest = Math.max(0, shownAt.current + minimum - performance.now());
+    let cancelled = false;
+    void Promise.all([photosReady(), new Promise((resolve) => setTimeout(resolve, rest))]).then(() => {
+      if (cancelled) return;
+      window.clearTimeout(giveUp.current);
+      node.dataset.state = "off";
+      loadPhotosAhead();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [pathname]);
 
   if (isAdmin) return null;

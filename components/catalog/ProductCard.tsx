@@ -45,6 +45,10 @@ export function ProductCard({
               className="scale-[1.03] object-cover opacity-0 transition-[opacity,scale] duration-700 ease-soft group-hover:scale-100 group-hover:opacity-100"
             />
           )}
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-gold-400 transition-[scale] duration-700 ease-soft group-hover:scale-x-100"
+          />
           {(!available || onSale) && (
             <span className="eyebrow absolute top-3 left-3 bg-white/90 px-2.5 py-1 text-[0.625rem] text-plum-800">
               {available ? "Намаление" : "Изчерпан"}

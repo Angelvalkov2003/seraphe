@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./motion.css";
 
 /*
  * Seraphè design tokens. The single source of truth for colour, type and rhythm.
@@ -66,14 +67,16 @@
   --container-prose: 40rem;
 
   --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
 
-  --animate-reveal: reveal 700ms var(--ease-soft) both;
+  --animate-reveal: reveal 1000ms var(--ease-silk) both;
   --animate-fade: fade 400ms var(--ease-soft) both;
 
   @keyframes reveal {
     from {
       opacity: 0;
-      transform: translateY(14px);
+      transform: translateY(26px);
     }
     to {
       opacity: 1;
@@ -180,13 +183,6 @@
   }
 }
 
-[data-reveal="hidden"] {
-  opacity: 0;
-}
-
-[data-reveal="shown"] {
-  animation: var(--animate-reveal);
-}
 
 /* The loading curtain (components/layout/PageLoader.tsx). Only transform and opacity move. */
 .page-loader {
@@ -197,8 +193,16 @@
   place-items: center;
   background: var(--color-plum-800);
   transition:
-    opacity 450ms var(--ease-soft),
+    transform 850ms var(--ease-curtain),
     visibility 0s;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-gold-600), var(--color-gold-200), var(--color-gold-600));
+  }
 
   /* Lifts on its own if the script never arrives. */
   &[data-state="intro"] {
@@ -206,13 +210,14 @@
   }
 
   &[data-state="off"] {
-    opacity: 0;
+    transform: translateY(-100%);
     visibility: hidden;
     pointer-events: none;
-    transition-delay: 0s, 450ms;
+    transition-delay: 0s, 850ms;
 
-    * {
-      animation-play-state: paused;
+    .page-loader-stage {
+      opacity: 0;
+      transition: opacity 350ms var(--ease-soft);
     }
   }
 
@@ -309,7 +314,7 @@
 
   > * {
     stroke-dasharray: 1;
-    animation: draw 700ms var(--ease-soft) 800ms both;
+    animation: draw 700ms var(--ease-soft) 300ms both;
   }
 
   > circle {
@@ -319,7 +324,7 @@
   > path {
     stroke-width: 5;
     animation-duration: 400ms;
-    animation-delay: 1350ms;
+    animation-delay: 850ms;
   }
 }
 

@@ -56,7 +56,10 @@ function CartButton() {
     >
       <BagIcon />
       {count > 0 && (
-        <span className="absolute top-1 right-0.5 flex min-w-4.5 items-center justify-center rounded-full bg-gold-300 px-1 text-[0.625rem] leading-4.5 font-semibold text-plum-900 tabular-nums">
+        <span
+          key={count}
+          className="badge-pop absolute top-1 right-0.5 flex min-w-4.5 items-center justify-center rounded-full bg-gold-300 px-1 text-[0.625rem] leading-4.5 font-semibold text-plum-900 tabular-nums"
+        >
           {count}
         </span>
       )}
@@ -187,7 +190,7 @@ function MobileMenu({ categories, onClose }: { categories: NavCategory[]; onClos
 
       <nav aria-label="Основна" className="flex flex-1 flex-col px-8 pt-8 pb-10">
         <p className="eyebrow text-gold-300">Бижута</p>
-        <ul className="mt-4 space-y-1">
+        <ul className="cascade-in mt-4 space-y-1">
           <li>
             <Link href="/bizhuta" onClick={onClose} className="block py-1.5 font-serif text-[2.125rem] leading-tight">
               Всички бижута
@@ -204,7 +207,7 @@ function MobileMenu({ categories, onClose }: { categories: NavCategory[]; onClos
 
         <span className="gold-rule my-8 block w-16" aria-hidden="true" />
 
-        <ul className="space-y-1">
+        <ul className="cascade-in space-y-1 [--reveal-delay:300ms]">
           {NAV_PAGES.map((page) => (
             <li key={page.href}>
               <Link href={page.href} onClick={onClose} className="nav-label flex min-h-11 items-center text-cream-100/85">

@@ -1,6 +1,7 @@
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
+import { Reveal } from "@/components/ui/Reveal";
 import { InstagramIcon } from "@/components/ui/icons";
 import { getProducts } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
@@ -25,8 +26,8 @@ export async function InstagramStrip() {
           </a>
         </div>
         <ul className="mt-12 grid grid-cols-3 gap-2 md:grid-cols-6 md:gap-3">
-          {products.map((p) => (
-            <li key={p.id}>
+          {products.map((p, index) => (
+            <Reveal as="li" key={p.id} delay={index * 70}>
               <a
                 href={SITE.social.instagram}
                 target="_blank"
@@ -41,7 +42,7 @@ export async function InstagramStrip() {
                   className="object-cover transition-transform duration-700 ease-soft group-hover:scale-105"
                 />
               </a>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </Container>

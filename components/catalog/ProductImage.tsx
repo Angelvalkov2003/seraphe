@@ -1,12 +1,13 @@
 "use client";
 
 import Image, { type ImageLoaderProps, type ImageProps } from "next/image";
+import { cloudinaryUrl } from "@/lib/image-widths";
 
 const CLOUD = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
 
 function cloudinaryLoader(publicId: string) {
   return ({ width, quality }: ImageLoaderProps) =>
-    `https://res.cloudinary.com/${CLOUD}/image/upload/f_auto,q_${quality ?? "auto"},c_limit,w_${width}/${publicId}`;
+    cloudinaryUrl(CLOUD!, publicId, width, quality ?? "auto");
 }
 
 /**

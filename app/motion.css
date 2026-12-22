@@ -1,0 +1,268 @@
+/*
+ * Seraphè motion. One vocabulary for the whole site: things are unveiled, a gold thread is drawn,
+ * light passes over metal. Only transform, opacity and clip-path move. Reduced motion is handled
+ * globally in globals.css. While the loading curtain is down, entrances wait for it (see the end).
+ */
+
+@keyframes unveil {
+  to {
+    transform: translateY(-102%);
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.14);
+  }
+}
+
+@keyframes thread {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes line-rise {
+  from {
+    transform: translateY(125%);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes string-pearls {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: scale(1.12) translateY(-4%);
+  }
+  to {
+    transform: scale(1.12) translateY(4%);
+  }
+}
+
+/* --- Scroll reveals (components/ui/Reveal.tsx) ------------------------------------------- */
+
+[data-motion="rise"][data-reveal="hidden"],
+[data-motion="cascade"][data-reveal="hidden"] > * {
+  opacity: 0;
+}
+
+[data-motion="rise"][data-reveal="shown"] {
+  animation: var(--animate-reveal);
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+/* Children one after another. .cascade-in does the same on arrival, without scrolling. */
+[data-motion="cascade"][data-reveal="shown"] > *,
+.cascade-in > * {
+  animation: var(--animate-reveal);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--reveal-delay, 0ms) + var(--step, 0) * 90ms);
+
+  &:nth-child(2) {
+    --step: 1;
+  }
+  &:nth-child(3) {
+    --step: 2;
+  }
+  &:nth-child(4) {
+    --step: 3;
+  }
+  &:nth-child(5) {
+    --step: 4;
+  }
+  &:nth-child(n + 6) {
+    --step: 5;
+  }
+}
+
+[data-motion="cascade"][data-reveal="shown"] > .gold-rule {
+  animation-name: thread;
+  animation-duration: 1200ms;
+  transform-origin: left;
+}
+
+/* A photo behind a cream panel with a gold edge, which slides away as the photo settles. */
+[data-motion="unveil"]:is([data-reveal], [data-entrance]) {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: 1;
+    border-bottom: 2px solid var(--color-gold-400);
+    background: var(--color-cream-200);
+    pointer-events: none;
+  }
+}
+
+[data-motion="unveil"][data-reveal="hidden"] img {
+  transform: scale(1.14);
+}
+
+[data-motion="unveil"]:is([data-reveal="shown"], [data-entrance]) {
+  &::after {
+    animation: unveil 1200ms var(--ease-curtain) var(--reveal-delay, 0ms) forwards;
+  }
+
+  img {
+    animation: settle 2000ms var(--ease-silk) var(--reveal-delay, 0ms) backwards;
+  }
+}
+
+/* A slow drift inside the frame while scrolling. Desktop only, and off the main thread. */
+@media (hover: hover) and (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .drift {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+/* --- Hero -------------------------------------------------------------------------------- */
+
+/* The mask leaves room for accents and italic overhang. */
+.line-mask {
+  display: block;
+  clip-path: inset(-0.12em -0.3em -0.22em);
+
+  > span {
+    display: inline-block;
+    animation: line-rise 1200ms var(--ease-silk) var(--reveal-delay, 0ms) backwards;
+  }
+}
+
+.line-mask > .gold-shimmer {
+  /* Room for the overhang of the italic, which background-clip would cut. */
+  margin: -0.15em -0.12em;
+  padding: 0.15em 0.12em;
+  background: linear-gradient(
+      100deg,
+      var(--color-gold-600) 42%,
+      var(--color-gold-300) 50%,
+      var(--color-gold-600) 58%
+    )
+    0 0 / 300% 100%;
+  background-clip: text;
+  color: transparent;
+  animation:
+    line-rise 1200ms var(--ease-silk) var(--reveal-delay, 0ms) backwards,
+    shimmer 2200ms ease-in-out 900ms backwards;
+}
+
+.pearl-string {
+  fill: none;
+  stroke-linecap: round;
+  animation: string-pearls 2600ms var(--ease-curtain) 500ms backwards;
+}
+
+/* --- Details ----------------------------------------------------------------------------- */
+
+/* Light crossing polished metal. It only travels forward: leaving resets it unseen. */
+.sheen {
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      color-mix(in oklab, var(--color-gold-200) 45%, transparent) 50%,
+      transparent 65%
+    );
+    transform: translateX(-110%);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    &:hover::after {
+      transform: translateX(110%);
+      transition: transform 900ms var(--ease-silk);
+    }
+  }
+}
+
+.glint {
+  position: absolute;
+  width: var(--size, 14px);
+  aspect-ratio: 1;
+  background: var(--color-gold-200);
+  clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%);
+  opacity: 0;
+  animation: twinkle 5s ease-in-out var(--reveal-delay, 0ms) infinite;
+}
+
+.badge-pop {
+  animation: pop 500ms var(--ease-silk);
+}
+
+[data-drawer="open"] > li {
+  animation: slide-in 600ms var(--ease-silk) 180ms backwards;
+
+  &:nth-child(2) {
+    animation-delay: 250ms;
+  }
+  &:nth-child(n + 3) {
+    animation-delay: 320ms;
+  }
+}
+
+/* --- Entrances wait until the loading curtain lifts ----------------------------------------- */
+
+@media (scripting: enabled) {
+  .page-loader:not([data-state="off"]) ~ * {
+    .animate-reveal,
+    .cascade-in > *,
+    .line-mask > span,
+    .pearl-string,
+    .order-check > *,
+    [data-entrance] img,
+    [data-entrance]::after {
+      animation-play-state: paused;
+    }
+  }
+}

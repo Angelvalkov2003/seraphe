@@ -14,19 +14,21 @@ export async function Story() {
   return (
     <Section>
       <Container className="grid items-center gap-14 lg:grid-cols-12 lg:gap-8">
-        <Reveal className="lg:col-span-5">
+        <div className="lg:col-span-5">
           {photo && (
-            <div className="relative aspect-4/5 overflow-hidden bg-cream-100">
-              <ProductImage
-                image={{ ...photo.image, alt: photo.product.name }}
-                fill
-                sizes="(min-width: 1024px) 480px, 92vw"
-                className="object-cover"
-              />
-            </div>
+            <Reveal variant="unveil" className="relative aspect-4/5 overflow-hidden bg-cream-100">
+              <div className="drift absolute inset-0">
+                <ProductImage
+                  image={{ ...photo.image, alt: photo.product.name }}
+                  fill
+                  sizes="(min-width: 1024px) 480px, 92vw"
+                  className="object-cover"
+                />
+              </div>
+            </Reveal>
           )}
-        </Reveal>
-        <Reveal className="lg:col-span-6 lg:col-start-7" delay={120}>
+        </div>
+        <Reveal variant="cascade" className="lg:col-span-6 lg:col-start-7" delay={120}>
           <Eyebrow>За Seraphè</Eyebrow>
           <h2 className="mt-4 text-h1 italic">{HOME.storyTitle}</h2>
           <GoldRule className="mt-8 w-20" />

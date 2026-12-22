@@ -23,13 +23,13 @@ export default async function WhyPage() {
       <PageIntro eyebrow="Защо Seraphè" title={WHY.lead} />
 
       <Container className="grid gap-14 pb-20 md:pb-28 lg:grid-cols-12 lg:gap-8">
-        <Reveal className="lg:col-span-5">
+        <div className="lg:col-span-5">
           {photo && (
-            <div className="relative aspect-4/5 overflow-hidden bg-cream-100">
+            <Reveal variant="unveil" className="relative aspect-4/5 overflow-hidden bg-cream-100">
               <ProductImage image={{ ...photo.image, alt: photo.product.name }} fill sizes="(min-width: 1024px) 460px, 92vw" className="object-cover" />
-            </div>
+            </Reveal>
           )}
-        </Reveal>
+        </div>
         <Reveal className="lg:col-span-6 lg:col-start-7 lg:pt-12" delay={120}>
           <div className="max-w-prose space-y-6 text-ink-soft">
             {WHY.body.map((p) => (
@@ -41,7 +41,7 @@ export default async function WhyPage() {
 
       <Section tone="cream">
         <Container className="grid items-center gap-14 lg:grid-cols-12 lg:gap-8">
-          <Reveal className="lg:col-span-5 lg:col-start-2">
+          <Reveal variant="cascade" className="lg:col-span-5 lg:col-start-2">
             <h2 className="text-h1">{WHY.packagingTitle}</h2>
             <div className="mt-8 space-y-6 text-ink-soft">
               {WHY.packaging.map((p) => (
@@ -51,13 +51,13 @@ export default async function WhyPage() {
             <Ornament className="mt-10 max-w-56" />
             <p className="mt-10 font-serif text-h2 text-gold-600 italic">{WHY.closing}</p>
           </Reveal>
-          <Reveal className="lg:col-span-5 lg:col-start-8" delay={120}>
+          <div className="lg:col-span-5 lg:col-start-8">
             {gift && (
-              <div className="relative aspect-square overflow-hidden bg-cream-200">
+              <Reveal variant="unveil" delay={120} className="relative aspect-square overflow-hidden bg-cream-200">
                 <ProductImage image={{ ...gift.image, alt: gift.product.name }} fill sizes="(min-width: 1024px) 460px, 92vw" className="object-cover" />
-              </div>
+              </Reveal>
             )}
-          </Reveal>
+          </div>
         </Container>
       </Section>
 

@@ -93,7 +93,7 @@ export default async function ProductPage({ params }: PageProps<"/produkt/[slug]
           </div>
 
           <div className="lg:col-span-5 lg:col-start-8">
-            <div className="lg:sticky lg:top-28">
+            <div className="cascade-in lg:sticky lg:top-28">
               {primary && <p className="eyebrow text-lavender-500">{primary.category.name}</p>}
               <h1 className="mt-3 text-h1">{product.name}</h1>
               <Price amount={product.priceEur} compareAt={product.compareAtPriceEur} className="mt-4 text-xl text-ink" />
