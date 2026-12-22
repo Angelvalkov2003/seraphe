@@ -19,8 +19,17 @@ function onScreen(img: HTMLImageElement) {
   return width > 0 && top < window.innerHeight && bottom > 0 && getComputedStyle(img).opacity !== "0";
 }
 
-/** Resolves once every photo visible without scrolling is loaded, or time is up. */
-function photosReady(): Promise<unknown> {
+/** The address can change before the page itself has streamed in; every page has a heading. */
+async function contentArrived(deadline: number) {
+  while (!document.querySelector("main h1") && performance.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 40));
+  }
+}
+
+/** Resolves once the page is there and every photo visible without scrolling is loaded, or time is up. */
+async function photosReady(): Promise<void> {
+  const deadline = performance.now() + PHOTOS_MS;
+  await contentArrived(deadline);
   const photos = [...document.querySelectorAll<HTMLImageElement>("main img")].filter(onScreen);
   const loaded = photos.map((img) => {
     img.loading = "eager";
@@ -30,7 +39,7 @@ function photosReady(): Promise<unknown> {
       img.addEventListener("error", resolve, { once: true }); // A broken photo must not hold the page.
     });
   });
-  return Promise.race([Promise.all(loaded), new Promise((resolve) => setTimeout(resolve, PHOTOS_MS))]);
+  await Promise.race([Promise.all(loaded), new Promise((resolve) => setTimeout(resolve, deadline - performance.now()))]);
 }
 
 /** Then the photos further down start loading, before the visitor scrolls to them. */
