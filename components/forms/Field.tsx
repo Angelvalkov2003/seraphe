@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { HONEYPOT_NAME } from "@/lib/honeypot";
 
 const control =
   "block w-full rounded-none border border-line bg-cream-50 px-4 text-ink placeholder:text-ink-soft/60 " +
@@ -101,13 +102,22 @@ export function TextArea({
   );
 }
 
-/** Invisible to people (and to assistive tech), tempting to bots. */
+/** Invisible to people (and to assistive tech), tempting to bots. Read-only, so autofill skips it. */
 export function Honeypot() {
   return (
     <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
       <label>
-        Фирма
-        <input type="text" name="company" tabIndex={-1} autoComplete="off" defaultValue="" />
+        Остави празно
+        <input
+          type="text"
+          name={HONEYPOT_NAME}
+          tabIndex={-1}
+          autoComplete="off"
+          readOnly
+          defaultValue=""
+          data-1p-ignore
+          data-lpignore="true"
+        />
       </label>
     </div>
   );

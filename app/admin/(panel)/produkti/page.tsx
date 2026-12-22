@@ -28,10 +28,16 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
       (!visibility || (visibility === "visible" ? p.isVisible : !p.isVisible)) &&
       (!stock || (stock === "in" ? isAvailable(p) : !isAvailable(p))),
   );
+  const added = products.find((p) => p.id === params.added);
   const categoryName = new Map(categories.map((c) => [c.id, c.name]));
 
   return (
     <>
+      {added && (
+        <Notice tone="success">
+          ✓ Продуктът <strong className="font-semibold">{added.name}</strong> е добавен{added.isVisible ? " и се вижда в сайта" : ", но е скрит от сайта"}.
+        </Notice>
+      )}
       <PageHeader
         title="Продукти"
         description={`${shown.length} от ${products.length}`}

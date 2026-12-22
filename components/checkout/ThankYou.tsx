@@ -1,9 +1,8 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { OrderSummary } from "@/app/(site)/porachka/actions";
 import { ButtonLink } from "@/components/ui/Button";
-import { Eyebrow } from "@/components/ui/Eyebrow";
 import { GoldRule } from "@/components/ui/Ornament";
 import { LAST_ORDER_KEY } from "@/lib/orders/types";
 import { formatPrice } from "@/lib/format";
@@ -34,10 +33,16 @@ export function ThankYou({ orderNumber }: { orderNumber: string | null }) {
 
   const number = summary?.orderNumber ?? orderNumber;
 
+  // The visitor arrives from the bottom of the checkout form; the confirmation must be what they see.
+  useEffect(() => window.scrollTo({ top: 0, behavior: "instant" }), []);
+
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <Eyebrow className="animate-reveal">Благодарим ти</Eyebrow>
-      <h1 className="mt-5 animate-reveal text-h1 [animation-delay:80ms]">Поръчката е приета</h1>
+      <svg viewBox="0 0 96 96" aria-hidden="true" className="order-check mx-auto size-24 text-success md:size-28">
+        <circle cx="48" cy="48" r="45" pathLength="1" />
+        <path d="M30 49.5 43 62l24-27" pathLength="1" />
+      </svg>
+      <h1 className="mt-8 animate-reveal text-h1 [animation-delay:80ms]">Поръчката е приета</h1>
       {number && (
         <p className="mt-6 animate-reveal text-ink-soft [animation-delay:160ms]">
           Номер на поръчката: <span className="font-medium text-plum-800 tabular-nums">{number}</span>
@@ -45,8 +50,10 @@ export function ThankYou({ orderNumber }: { orderNumber: string | null }) {
       )}
       <GoldRule className="mx-auto mt-10 w-24" />
       <p className="mx-auto mt-10 max-w-xl font-serif text-[1.5rem] leading-snug text-ink italic">
-        Ще ти се обадим, за да потвърдим детайлите. Бижуто ще бъде изработено с внимание {SITE.makingTime} и
-        изпратено с Еконт.
+        Благодарим ти! Ще се свържем с теб, за да потвърдим детайлите.
+      </p>
+      <p className="mt-4 text-ink-soft">
+        Бижуто ще бъде изработено с внимание {SITE.makingTime} и изпратено с Еконт.
       </p>
 
       {summary && (

@@ -8,8 +8,8 @@ import { adminCatalog } from "@/lib/admin/data";
 
 export const metadata: Metadata = { title: "Продукт" };
 
-export default async function EditProductPage({ params, searchParams }: PageProps<"/admin/produkti/[id]">) {
-  const [{ id }, { saved }] = await Promise.all([params, searchParams]);
+export default async function EditProductPage({ params }: PageProps<"/admin/produkti/[id]">) {
+  const { id } = await params;
   const { categories, products, readOnly } = await adminCatalog();
   const product = products.find((p) => p.id === id);
   if (!product) notFound();
@@ -28,7 +28,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
           </ButtonLink>
         }
       />
-      <ProductForm key={product.id} product={product} categories={categories} readOnly={readOnly} saved={saved === "1"} />
+      <ProductForm key={product.id} product={product} categories={categories} readOnly={readOnly} />
     </>
   );
 }

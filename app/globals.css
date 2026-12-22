@@ -299,3 +299,37 @@
     opacity: 0.78;
   }
 }
+
+/* The tick on the order confirmation draws itself once the loading curtain has lifted. */
+.order-check {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  > * {
+    stroke-dasharray: 1;
+    animation: draw 700ms var(--ease-soft) 800ms both;
+  }
+
+  > circle {
+    stroke-width: 2;
+  }
+
+  > path {
+    stroke-width: 5;
+    animation-duration: 400ms;
+    animation-delay: 1350ms;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}

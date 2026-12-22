@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { FormAlert } from "@/components/forms/Field";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { cancelOrderWaybill, createOrderWaybill, updateOrderStatus } from "@/lib/admin/actions/orders";
 import { IDLE, type ActionState } from "@/lib/admin/result";
+import type { SenderGap } from "@/lib/econt/shipping";
 import { ORDER_STATUS_LABEL, ORDER_STATUSES, type OrderStatus } from "@/lib/orders/types";
 import { Select } from "./ui";
 
@@ -52,15 +54,40 @@ export function WaybillPanel({
   labelUrl,
   trackingUrl,
   econtEnabled,
+  senderGaps,
 }: {
   orderId: string;
   shipmentNumber: string | null;
   labelUrl: string | null;
   trackingUrl: string | null;
   econtEnabled: boolean;
+  senderGaps: SenderGap[];
 }) {
   const [created, create, creating] = useActionState(createOrderWaybill, IDLE);
   const [cancelled, cancel, cancelling] = useActionState(cancelOrderWaybill, IDLE);
+
+  if (!shipmentNumber && econtEnabled && senderGaps.length > 0) {
+    return (
+      <div className="space-y-4">
+        <ActionMessage state={cancelled} />
+        <div className="border-l-2 border-gold-500 bg-cream-100 px-4 py-4">
+          <p className="font-medium text-ink">Преди товарителницата попълни:</p>
+          <ul className="mt-3 space-y-3">
+            {senderGaps.map((gap) => (
+              <li key={gap.field}>
+                <span className="block text-[0.9375rem] text-ink">{gap.label}</span>
+                <span className="block text-[0.8125rem] text-ink-soft">{gap.help}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <Link href={`/admin/nastroyki#${senderGaps[0].field}`} className={buttonClasses("primary", "md", "w-full")}>
+          Попълни в Настройки
+        </Link>
+        <p className="text-[0.8125rem] text-ink-soft">Прави се само веднъж. После се върни тук и създай товарителницата.</p>
+      </div>
+    );
+  }
 
   if (!shipmentNumber) {
     return (

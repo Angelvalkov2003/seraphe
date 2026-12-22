@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { DeliveryInput } from "@/lib/checkout/schema";
 import { EcontError } from "@/lib/econt/client";
-import { createWaybill, deleteWaybill } from "@/lib/econt/shipping";
+import { createWaybill, deleteWaybill, senderGaps } from "@/lib/econt/shipping";
 import { isConfigured } from "@/lib/env";
 import { ORDER_STATUSES } from "@/lib/orders/types";
 import { getSettings } from "@/lib/settings";
@@ -69,6 +69,10 @@ export async function createOrderWaybill(_prev: ActionState, formData: FormData)
   }
 
   const settings = await getSettings();
+  const gaps = senderGaps(settings.econt_sender);
+  if (gaps.length > 0) {
+    return { status: "error", message: `Попълни в Настройки → Подател за Еконт: ${gaps.map((g) => g.label).join("; ")}.` };
+  }
   try {
     const waybill = await createWaybill({
       delivery,
@@ -91,7 +95,12 @@ export async function createOrderWaybill(_prev: ActionState, formData: FormData)
       note: `Товарителница ${waybill.shipmentNumber}`,
     });
   } catch (error) {
-    if (error instanceof EcontError) return { status: "error", message: `Еконт: ${error.message}` };
+    if (error instanceof EcontError) {
+      const message = /упълномощено лице/i.test(error.message)
+        ? "Еконт иска име на човек, който предава пратките. Попълни го в Настройки → Подател за Еконт."
+        : `Еконт отказа товарителницата: ${error.message}`;
+      return { status: "error", message };
+    }
     console.error("[admin] waybill failed", error);
     return { status: "error", message: "Товарителницата не можа да бъде създадена." };
   }

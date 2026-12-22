@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import { OrderStatusForm, WaybillPanel } from "@/components/admin/OrderActions";
 import { Card, PageHeader, StatusBadge } from "@/components/admin/ui";
 import { getOrder } from "@/lib/admin/data";
-import { trackingUrl } from "@/lib/econt/shipping";
+import { senderGaps, trackingUrl } from "@/lib/econt/shipping";
 import { env, isConfigured } from "@/lib/env";
 import { formatDateTime, formatPrice } from "@/lib/format";
+import { getSettings } from "@/lib/settings";
 import { DELIVERY_LABEL, ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/orders/types";
 
 export const metadata: Metadata = { title: "Поръчка" };
@@ -16,6 +17,7 @@ export default async function OrderPage({ params }: PageProps<"/admin/porachki/[
   const found = await getOrder(id);
   if (!found) notFound();
   const { order, items, history } = found;
+  const { econt_sender: sender } = await getSettings();
 
   const destination =
     order.delivery_type === "address"
@@ -117,6 +119,7 @@ export default async function OrderPage({ params }: PageProps<"/admin/porachki/[
               labelUrl={order.econt_label_url}
               trackingUrl={order.econt_shipment_number ? trackingUrl(order.econt_shipment_number) : null}
               econtEnabled={isConfigured.econt()}
+              senderGaps={senderGaps(sender)}
             />
           </Card>
           <Card title="Статус">

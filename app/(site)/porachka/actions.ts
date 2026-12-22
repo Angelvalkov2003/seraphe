@@ -27,7 +27,10 @@ export type PlaceOrderResult =
 const STOCK_ERRORS = ["OUT_OF_STOCK", "PRODUCT_UNAVAILABLE", "PRICE_CHANGED"];
 
 export async function placeOrder(input: unknown, honeypot: string): Promise<PlaceOrderResult> {
-  if (honeypot) return { ok: false, message: "Поръчката не беше приета." };
+  if (honeypot) {
+    console.warn("[order] refused: honeypot filled");
+    return { ok: false, message: "Поръчката не беше изпратена. Презареди страницата и опитай отново или ни се обади." };
+  }
 
   const parsed = orderSchema.safeParse(input);
   if (!parsed.success) {

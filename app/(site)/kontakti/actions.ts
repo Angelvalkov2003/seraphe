@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { emailLayout, escapeHtml, sendInternalEmail } from "@/lib/email/send";
 import { env } from "@/lib/env";
+import { HONEYPOT_NAME } from "@/lib/honeypot";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientFingerprint } from "@/lib/request";
 import { fieldErrors, type FieldErrors } from "@/lib/validation";
@@ -32,7 +33,10 @@ export async function sendContactMessage(_prev: ContactState, formData: FormData
   };
 
   // Honeypot: real visitors never see or fill this field. Pretend success to bots.
-  if (String(formData.get("company") ?? "") !== "") return { status: "success" };
+  if (String(formData.get(HONEYPOT_NAME) ?? "") !== "") {
+    console.warn("[contact] dropped: honeypot filled");
+    return { status: "success" };
+  }
 
   const parsed = schema.safeParse(values);
   if (!parsed.success) {

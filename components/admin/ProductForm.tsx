@@ -110,16 +110,14 @@ export function ProductForm({
   product,
   categories,
   readOnly,
-  saved,
 }: {
   product: Product | null;
   categories: Category[];
   readOnly: boolean;
-  saved?: boolean;
 }) {
   const [draft, setDraft] = useState<Draft>(() => fromProduct(product));
   const [slugTouched, setSlugTouched] = useState(Boolean(product));
-  const [state, setState] = useState<ActionState>(saved ? { status: "success", message: "Продуктът е създаден." } : IDLE);
+  const [state, setState] = useState<ActionState>(IDLE);
   const [pending, startTransition] = useTransition();
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));

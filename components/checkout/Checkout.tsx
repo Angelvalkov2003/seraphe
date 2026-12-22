@@ -13,6 +13,7 @@ import type { CartLine } from "@/lib/cart/types";
 import { orderSchema, type CartItemInput } from "@/lib/checkout/schema";
 import { cn } from "@/lib/cn";
 import { formatPrice, pluralizeItems } from "@/lib/format";
+import { HONEYPOT_NAME } from "@/lib/honeypot";
 import { LAST_ORDER_KEY } from "@/lib/orders/types";
 import { SITE } from "@/lib/site";
 import { fieldErrors, type FieldErrors } from "@/lib/validation";
@@ -178,7 +179,7 @@ export function Checkout({ econtEnabled }: { econtEnabled: boolean }) {
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage(null);
-    const honeypot = String(new FormData(event.currentTarget).get("company") ?? "");
+    const honeypot = String(new FormData(event.currentTarget).get(HONEYPOT_NAME) ?? "");
     const payload = { ...contact, delivery: deliveryPayload(draft), acceptTerms, items };
 
     const parsed = orderSchema.safeParse(payload);

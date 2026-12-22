@@ -14,13 +14,17 @@ export function PageHeader({ title, description, actions }: { title: string; des
   );
 }
 
-export function Notice({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "warning" }) {
+const NOTICE_TONE = {
+  info: "border-lavender-400 bg-cream-100 text-ink",
+  warning: "border-gold-500 bg-cream-100 text-ink",
+  success: "border-success bg-success/10 text-success",
+} as const;
+
+export function Notice({ children, tone = "info" }: { children: ReactNode; tone?: "info" | "warning" | "success" }) {
   return (
     <div
-      className={cn(
-        "mb-8 border-l-2 bg-cream-100 px-4 py-3 text-[0.9375rem]",
-        tone === "warning" ? "border-gold-500 text-ink" : "border-lavender-400 text-ink",
-      )}
+      role={tone === "success" ? "status" : undefined}
+      className={cn("mb-8 border-l-2 px-4 py-3 text-[0.9375rem]", NOTICE_TONE[tone])}
     >
       {children}
     </div>

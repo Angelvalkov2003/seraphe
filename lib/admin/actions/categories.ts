@@ -69,7 +69,7 @@ export async function saveCategory(input: CategoryInput): Promise<ActionState> {
   }
 
   refreshCatalog();
-  if (!c.id) redirect(`/admin/kategorii/${id}?saved=1`);
+  if (!c.id) redirect(`/admin/kategorii?added=${id}`);
   return { status: "success", message: "Категорията е запазена." };
 }
 

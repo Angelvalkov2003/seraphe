@@ -117,7 +117,7 @@ export async function saveProduct(input: ProductInput): Promise<ActionState> {
 
   await Promise.all(removedImages.map(destroyImage));
   refreshCatalog();
-  if (!p.id) redirect(`/admin/produkti/${id}?saved=1`);
+  if (!p.id) redirect(`/admin/produkti?added=${id}`);
   return { status: "success", message: "Продуктът е запазен. Сайтът е обновен." };
 }
 

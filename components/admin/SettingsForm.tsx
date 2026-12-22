@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { TextField } from "@/components/forms/Field";
 import { Button } from "@/components/ui/Button";
 import { saveSettings } from "@/lib/admin/actions/settings";
@@ -13,6 +13,14 @@ export function SettingsForm({ settings, readOnly }: { settings: Settings; readO
   const [state, action, pending] = useActionState(saveSettings, IDLE);
   const errors = state.status === "error" ? (state.errors ?? {}) : {};
   const s = settings.econt_sender;
+
+  // A link such as /admin/nastroyki#sender_agent puts the cursor in the field that is missing.
+  useEffect(() => {
+    const field = document.getElementById(window.location.hash.slice(1));
+    if (!(field instanceof HTMLInputElement)) return;
+    field.focus({ preventScroll: true });
+    field.scrollIntoView({ block: "center", behavior: "instant" });
+  }, []);
 
   return (
     <form action={action} className="max-w-3xl space-y-6">
@@ -47,7 +55,7 @@ export function SettingsForm({ settings, readOnly }: { settings: Settings; readO
       <Card title="Подател за Еконт">
         <div className="grid gap-6 sm:grid-cols-2">
           <TextField id="sender_name" name="sender_name" label="Име / фирма" defaultValue={s.name} placeholder="Михайлови Партнърс ООД" />
-          <TextField id="sender_agent" name="sender_agent" label="Упълномощено лице" hint="Задължително, когато подателят е фирма." defaultValue={s.agent} />
+          <TextField id="sender_agent" name="sender_agent" label="Човек, който предава пратките" hint="Име и фамилия. Еконт го иска, когато подателят е фирма („упълномощено лице“)." defaultValue={s.agent} />
           <TextField id="sender_phone" name="sender_phone" label="Телефон" defaultValue={s.phone} />
           <TextField id="sender_office" name="sender_office" label="Код на офиса за подаване" hint="От сайта на Еконт, напр. 3700 за Видин." defaultValue={s.officeCode} />
           <TextField

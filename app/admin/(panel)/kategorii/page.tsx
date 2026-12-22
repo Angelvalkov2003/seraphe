@@ -8,9 +8,11 @@ import type { Category } from "@/lib/catalog/types";
 
 export const metadata: Metadata = { title: "Категории" };
 
-export default async function CategoriesPage() {
+export default async function CategoriesPage({ searchParams }: PageProps<"/admin/kategorii">) {
+  const { added: addedId } = await searchParams;
   const { categories, products, readOnly } = await adminCatalog();
   const count = (id: string) => products.filter((p) => p.categoryIds.includes(id)).length;
+  const added = categories.find((c) => c.id === addedId);
   const roots = categories.filter((c) => !c.parentId);
   const childrenOf = (id: string) => categories.filter((c) => c.parentId === id);
 
@@ -28,6 +30,11 @@ export default async function CategoriesPage() {
 
   return (
     <>
+      {added && (
+        <Notice tone="success">
+          ✓ Категорията <strong className="font-semibold">{added.name}</strong> е добавена{added.isVisible ? "" : ", но е скрита от сайта"}.
+        </Notice>
+      )}
       <PageHeader
         title="Категории"
         description="Редът тук е редът в менюто и на началната страница."

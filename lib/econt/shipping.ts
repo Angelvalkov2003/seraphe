@@ -20,6 +20,33 @@ export function senderFrom(settings: Settings["econt_sender"]) {
   };
 }
 
+const COMPANY = /(^|[\s"„“])(ЕООД|ООД|ЕАД|АД|СД|КД|ДЗЗД)(?=$|[\s"“,.])/i;
+
+export interface SenderGap {
+  /** Id of the field on the settings page. */
+  field: string;
+  label: string;
+  help: string;
+}
+
+/** What Econt will refuse a waybill for, in the shop owner's words. Empty when all is filled in. */
+export function senderGaps(settings: Settings["econt_sender"]): SenderGap[] {
+  const sender = senderFrom(settings);
+  const gaps: SenderGap[] = [];
+  if (!sender.agent && COMPANY.test(sender.name)) {
+    gaps.push({
+      field: "sender_agent",
+      label: "Име и фамилия на човека, който предава пратките",
+      help: `Подателят е фирма (${sender.name}) и Еконт иска конкретен човек, който я представлява, напр. собственика.`,
+    });
+  }
+  if (!sender.phone) gaps.push({ field: "sender_phone", label: "Телефон на подателя", help: "На него Еконт звъни при въпрос за пратката." });
+  if (!sender.officeCode) {
+    gaps.push({ field: "sender_office", label: "Код на офиса, от който изпращаш", help: "Намира се в сайта на Еконт, напр. 3700 за Видин." });
+  }
+  return gaps;
+}
+
 export function receiverLocation(delivery: DeliveryInput): Record<string, unknown> {
   if (delivery.type === "address") {
     return {

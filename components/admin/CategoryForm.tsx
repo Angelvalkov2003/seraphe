@@ -17,13 +17,11 @@ export function CategoryForm({
   parents,
   productCount,
   readOnly,
-  saved,
 }: {
   category: Category | null;
   parents: Category[];
   productCount: number;
   readOnly: boolean;
-  saved?: boolean;
 }) {
   const [data, setData] = useState<CategoryInput>({
     id: category?.id ?? null,
@@ -36,7 +34,7 @@ export function CategoryForm({
     isVisible: category?.isVisible ?? true,
   });
   const [slugTouched, setSlugTouched] = useState(Boolean(category));
-  const [state, setState] = useState<ActionState>(saved ? { status: "success", message: "Категорията е създадена." } : IDLE);
+  const [state, setState] = useState<ActionState>(IDLE);
   const [pending, startTransition] = useTransition();
   const set = (patch: Partial<CategoryInput>) => setData((d) => ({ ...d, ...patch }));
   const errors = state.status === "error" ? (state.errors ?? {}) : {};
