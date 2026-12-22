@@ -36,6 +36,8 @@ export interface Quote {
   freeShippingThresholdEur: number;
   totalEur: number;
   shippingNote: string | null;
+  /** The chosen office cannot take the parcel: the order must not go through with it. */
+  officeProblem: string | null;
 }
 
 /** Always reads products fresh from the database: prices from the browser are never trusted. */
@@ -100,6 +102,7 @@ export async function quote(items: CartItemInput[], delivery: DeliveryInput | nu
 
   let shippingEur: number | null = null;
   let shippingNote: string | null = null;
+  let officeProblem: string | null = null;
 
   if (delivery && lines.length > 0) {
     const result = await quoteShipping({
@@ -109,7 +112,9 @@ export async function quote(items: CartItemInput[], delivery: DeliveryInput | nu
       weightKg: settings.parcel_weight_kg,
       sender: settings.econt_sender,
     });
-    if (result.ok) {
+    if (!result.ok && result.officeRejected) {
+      officeProblem = result.message;
+    } else if (result.ok) {
       shippingEur = freeShipping ? 0 : result.receiverDueEur;
     } else {
       shippingEur = freeShipping ? 0 : null;
@@ -120,5 +125,5 @@ export async function quote(items: CartItemInput[], delivery: DeliveryInput | nu
   }
 
   const totalEur = fromCents(toCents(subtotalEur) + toCents(shippingEur ?? 0));
-  return { lines, problems, subtotalEur, shippingEur, freeShipping, freeShippingThresholdEur: threshold, totalEur, shippingNote };
+  return { lines, problems, subtotalEur, shippingEur, freeShipping, freeShippingThresholdEur: threshold, totalEur, shippingNote, officeProblem };
 }

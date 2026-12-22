@@ -145,6 +145,8 @@ export function Checkout({ econtEnabled }: { econtEnabled: boolean }) {
   const delivery = toDeliveryInput(draft, econtEnabled);
   const { quote, loading, error: quoteError } = useQuote(items, delivery);
 
+  const officeProblem = (!loading && delivery && quote?.officeProblem) || null;
+
   // Keep the displayed prices in step with the server (prices are not part of the request, so no loop).
   useEffect(() => {
     if (!quote) return;
@@ -191,6 +193,11 @@ export function Checkout({ econtEnabled }: { econtEnabled: boolean }) {
       return;
     }
     setErrors({});
+    if (officeProblem) {
+      setMessage(officeProblem);
+      focusFirstError();
+      return;
+    }
 
     startTransition(async () => {
       const result = await placeOrder(payload, honeypot);
@@ -307,7 +314,7 @@ export function Checkout({ econtEnabled }: { econtEnabled: boolean }) {
         </Step>
 
         <Step index={2} title="Доставка с Еконт">
-          <DeliveryFields draft={draft} onChange={updateDelivery} econtEnabled={econtEnabled} errors={errors} />
+          <DeliveryFields draft={draft} onChange={updateDelivery} econtEnabled={econtEnabled} errors={officeProblem ? { ...errors, "delivery.officeName": officeProblem } : errors} />
           <TextArea
             id="note"
             label="Бележка към поръчката"

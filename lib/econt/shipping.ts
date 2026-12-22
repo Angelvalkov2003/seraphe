@@ -75,9 +75,27 @@ interface CalculatedLabel {
 
 export type ShippingQuote =
   | { ok: true; totalEur: number; receiverDueEur: number }
-  | { ok: false; message: string };
+  | { ok: false; message: string; officeRejected?: boolean };
 
 const TARIFF_NOTE = "Цената на доставката ще бъде по тарифа на Еконт.";
+
+const OFFICE_REJECTED = "Този офис не приема такива пратки в момента. Моля, избери друг.";
+
+/**
+ * "calculate" prices offices that "create" later refuses, and the office list carries no flag for them.
+ * A dry run in "validate" mode finds out while the customer can still pick another one.
+ * Any other complaint (or an outage) is ours to solve and must not block the order.
+ */
+async function officeAccepts(label: Record<string, unknown>): Promise<boolean> {
+  try {
+    // A placeholder authorised person: without one Econt stops at the sender and never checks the office.
+    await econt("Shipments/LabelService.createLabel", { label: { senderAgent: { name: "Представител" }, ...label }, mode: "validate" }, 8_000);
+    return true;
+  } catch (error) {
+    if (!(error instanceof EcontError) || error.kind !== "rejected" || error.message.includes("подател")) return true;
+    return !/Невалиден обслужващ офис|временно преустановен/i.test(error.message);
+  }
+}
 
 /** Econt "calculate" mode: the exact price, COD fee included. Never throws. */
 export async function quoteShipping(input: {
@@ -92,14 +110,12 @@ export async function quoteShipping(input: {
   if (!senderFrom(input.sender).officeCode) return { ok: false, message: TARIFF_NOTE };
 
   try {
-    const { label } = await econt<CalculatedLabel>(
-      "Shipments/LabelService.createLabel",
-      {
-        label: buildLabel({ ...input, receiver: { name: "Получател", phone: "0888888888" } }),
-        mode: "calculate",
-      },
-      8_000,
-    );
+    const draft = buildLabel({ ...input, receiver: { name: "Получател Получател", phone: "0888888888" } });
+    const [{ label }, accepted] = await Promise.all([
+      econt<CalculatedLabel>("Shipments/LabelService.createLabel", { label: draft, mode: "calculate" }, 8_000),
+      input.delivery.type === "address" ? true : officeAccepts(draft),
+    ]);
+    if (!accepted) return { ok: false, message: OFFICE_REJECTED, officeRejected: true };
     return { ok: true, totalEur: label.totalPrice, receiverDueEur: label.receiverDueAmount };
   } catch (error) {
     if (error instanceof EcontError && error.kind === "rejected") {

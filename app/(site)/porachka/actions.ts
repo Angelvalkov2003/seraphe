@@ -56,6 +56,10 @@ export async function placeOrder(input: unknown, honeypot: string): Promise<Plac
     };
   }
 
+  if (priced.officeProblem) {
+    return { ok: false, message: priced.officeProblem, errors: { "delivery.officeName": priced.officeProblem } };
+  }
+
   const delivery = order.delivery;
   const { data, error } = await supabaseAdmin()
     .rpc("place_order", {

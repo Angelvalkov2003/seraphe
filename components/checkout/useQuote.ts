@@ -14,6 +14,7 @@ export interface QuoteResponse {
   freeShippingThresholdEur: number;
   totalEur: number;
   shippingNote: string | null;
+  officeProblem: string | null;
 }
 
 interface State {
