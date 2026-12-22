@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { preconnect } from "react-dom";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { getSettings } from "@/lib/settings";
@@ -7,6 +8,7 @@ import { Header } from "./Header";
 
 /** Header, footer and cart around every public page (and the 404). The admin has its own shell. */
 export async function SiteShell({ children }: { children: ReactNode }) {
+  preconnect("https://res.cloudinary.com");
   const settings = await getSettings();
   return (
     <CartProvider freeShippingThreshold={settings.free_shipping_threshold_eur}>

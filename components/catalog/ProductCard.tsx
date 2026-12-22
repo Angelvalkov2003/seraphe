@@ -29,6 +29,7 @@ export function ProductCard({
               fill
               sizes={sizes}
               preload={priority}
+              fetchPriority={priority ? "high" : undefined}
               className={cn(
                 "object-cover transition-[opacity,scale] duration-700 ease-soft group-hover:scale-[1.03]",
                 secondary && "group-hover:opacity-0",

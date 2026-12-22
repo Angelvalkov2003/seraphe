@@ -137,7 +137,7 @@ export function CatalogView({
         <h2 className="sr-only">{activeTab ?? "Всички бижута"}</h2>
 
         {products.length > 0 ? (
-          <ProductGrid products={products} priorityCount={4} />
+          <ProductGrid products={products} priorityCount={2} />
         ) : (
           <div className="mx-auto max-w-md py-16 text-center">
             <p className="font-serif text-3xl text-plum-800">Скоро тук</p>
