@@ -9,6 +9,17 @@ function read(name: string): string | undefined {
   return value ? value : undefined;
 }
 
+/** Hosting dashboards invite filling in optional values with anything; an unusable one counts as empty. */
+function readUnless(name: string, unusable: RegExp): string | undefined {
+  const value = read(name);
+  if (!value || !unusable.test(value)) return value;
+  console.warn(`[env] ${name} is ignored: the value cannot be valid`);
+  return undefined;
+}
+
+// Resend only sends from a verified domain, which a public mailbox can never be.
+const PUBLIC_MAILBOX = /@(gmail\.com|abv\.bg|yahoo\.[a-z.]+|outlook\.com|hotmail\.com)>?$/i;
+
 export const env = {
   supabaseUrl: read("NEXT_PUBLIC_SUPABASE_URL"),
   supabaseServiceRoleKey: read("SUPABASE_SERVICE_ROLE_KEY"),
@@ -17,7 +28,7 @@ export const env = {
   cloudinaryCloudName: read("NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME"),
 
   resendApiKey: read("RESEND_API_KEY"),
-  resendFrom: read("RESEND_FROM_EMAIL") ?? "Seraphè <onboarding@resend.dev>",
+  resendFrom: readUnless("RESEND_FROM_EMAIL", PUBLIC_MAILBOX) ?? "Seraphè <onboarding@resend.dev>",
   contactEmail: read("CONTACT_EMAIL"),
   ordersEmail: read("ORDERS_EMAIL"),
 
@@ -30,7 +41,7 @@ export const env = {
   econtSenderName: read("ECONT_SENDER_NAME"),
   econtSenderPhone: read("ECONT_SENDER_PHONE"),
   econtSenderOfficeCode: read("ECONT_SENDER_OFFICE_CODE"),
-  econtCdAgreementNum: read("ECONT_CD_AGREEMENT_NUM"),
+  econtCdAgreementNum: readUnless("ECONT_CD_AGREEMENT_NUM", /@/),
 } as const;
 
 export const isConfigured = {
