@@ -187,3 +187,115 @@
 [data-reveal="shown"] {
   animation: var(--animate-reveal);
 }
+
+/* The loading curtain (components/layout/PageLoader.tsx). Only transform and opacity move. */
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  background: var(--color-plum-800);
+  transition:
+    opacity 450ms var(--ease-soft),
+    visibility 0s;
+
+  /* Lifts on its own if the script never arrives. */
+  &[data-state="intro"] {
+    animation: loader-lift 400ms var(--ease-soft) 6s forwards;
+  }
+
+  &[data-state="off"] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition-delay: 0s, 450ms;
+
+    * {
+      animation-play-state: paused;
+    }
+  }
+
+  &[data-state="on"] {
+    transition-duration: 0s;
+  }
+}
+
+.page-loader-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(14rem, 60vw, 18rem);
+  aspect-ratio: 1;
+
+  > span,
+  > svg {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+}
+
+.page-loader-logo {
+  width: 66%;
+  height: auto;
+  animation: loader-breathe 2.4s ease-in-out infinite;
+}
+
+/* A gold thread that tapers off behind the bead. */
+.page-loader-ring {
+  background: conic-gradient(
+    transparent 15%,
+    var(--color-gold-600) 45%,
+    var(--color-gold-400) 80%,
+    var(--color-gold-200)
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), black calc(100% - 2px));
+  animation: loader-turn 1.6s linear infinite;
+}
+
+.page-loader-bead {
+  animation: loader-turn 1.6s linear infinite;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: calc(50% - 6px);
+    width: 12px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--color-cream-50), var(--color-gold-300) 45%, var(--color-gold-600));
+    box-shadow: 0 0 18px 3px color-mix(in oklab, var(--color-gold-300) 55%, transparent);
+  }
+}
+
+/* An inner string of small pearls, turning slowly the other way. */
+.page-loader-pearls {
+  fill: none;
+  stroke: var(--color-gold-300);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-dasharray: 0 1;
+  opacity: 0.6;
+  animation: loader-turn 14s linear infinite reverse;
+}
+
+@keyframes loader-lift {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes loader-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes loader-breathe {
+  50% {
+    opacity: 0.78;
+  }
+}

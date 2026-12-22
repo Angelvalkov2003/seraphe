@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Montserrat } from "next/font/google";
+import { PageLoader } from "@/components/layout/PageLoader";
 import { SITE, siteUrl, THEME_COLOR } from "@/lib/site";
 import "./globals.css";
 
@@ -51,7 +52,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="bg" className={`${serif.variable} ${sans.variable}`}>
-      <body className="flex min-h-dvh flex-col">{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        <PageLoader />
+        {children}
+      </body>
     </html>
   );
 }
