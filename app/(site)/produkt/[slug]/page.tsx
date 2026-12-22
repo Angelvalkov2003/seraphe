@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/catalog/AddToCart";
 import { Breadcrumbs } from "@/components/catalog/Breadcrumbs";
 import { ProductGallery } from "@/components/catalog/ProductGallery";
@@ -12,7 +12,6 @@ import { Section } from "@/components/ui/Section";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import {
   getPrimaryCategory,
-  getProductByLegacySlug,
   getProductBySlug,
   getProducts,
   getRelatedProducts,
@@ -61,11 +60,7 @@ function Detail({ title, children, open = false }: { title: string; children: Re
 export default async function ProductPage({ params }: PageProps<"/produkt/[slug]">) {
   const { slug } = await params;
   const product = await findProduct(slug);
-  if (!product) {
-    const legacy = await getProductByLegacySlug(decodeURIComponent(slug).replace(/\/$/, ""));
-    if (legacy) permanentRedirect(`/produkt/${legacy.slug}`);
-    notFound();
-  }
+  if (!product) notFound();
 
   const [primary, related, settings] = await Promise.all([
     getPrimaryCategory(product),

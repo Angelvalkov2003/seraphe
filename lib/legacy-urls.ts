@@ -1,7 +1,7 @@
 /**
  * 301 map from the old WordPress/WooCommerce site (seraphe.bg) to the new routes.
  * Keys are decoded paths without the trailing slash. Old product URLs (/produkt/<cyrillic slug>)
- * are resolved by the product page itself through `legacy_slug` in the database.
+ * are resolved by /api/legacy-product through `legacy_slug` in the database.
  */
 export const LEGACY_PAGES: Record<string, string> = {
   "/за-нас": "/za-nas",
@@ -35,6 +35,21 @@ export const LEGACY_CATEGORIES: Record<string, string> = {
   "комплект-колие-и-гривна": "kolie-i-grivna",
   "комплект-колие-и-обеци": "kolie-i-obetsi",
 };
+
+/** The only two old product slugs in Latin letters; every other one is Cyrillic. */
+const LATIN_PRODUCT_SLUGS = new Set(["seraphe-golden-energy", "black-gold-elegance"]);
+
+/** The decoded slug of an old product URL, or null when the path is not one. */
+export function legacyProductSlug(pathname: string): string | null {
+  const match = pathname.match(/^\/produkt\/([^/]+)\/*$/);
+  if (!match) return null;
+  try {
+    const slug = decodeURIComponent(match[1]);
+    return LATIN_PRODUCT_SLUGS.has(slug) || /[^\x00-\x7f]/.test(slug) ? slug : null;
+  } catch {
+    return null;
+  }
+}
 
 export function legacyRedirect(pathname: string): string | null {
   let path: string;

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { legacyRedirect } from "@/lib/legacy-urls";
+import { legacyProductSlug, legacyRedirect } from "@/lib/legacy-urls";
 
 const ADMIN_COOKIE = "seraphe_admin";
 
@@ -16,6 +16,12 @@ export function proxy(request: NextRequest) {
       return NextResponse.redirect(new URL("/admin/vhod", request.url));
     }
     return NextResponse.next();
+  }
+
+  const oldProduct = legacyProductSlug(pathname);
+  if (oldProduct) {
+    // In the path, not the query: a rewritten route handler still sees the original query string.
+    return NextResponse.rewrite(new URL(`/api/legacy-product/${encodeURIComponent(oldProduct)}`, request.url));
   }
 
   // Legacy URLs drop their query (WordPress parameters); a plain trailing slash keeps it.
